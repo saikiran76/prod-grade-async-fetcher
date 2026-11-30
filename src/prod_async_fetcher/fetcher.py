@@ -13,9 +13,10 @@ from prod_async_fetcher.rate_limiter import RateLimiter
 
 
 class Fetcher:
-    def __init__(self, config: Config):
+    def __init__(self, config: Config, client: httpx.AsyncClient | None = None):
         self.config = config
-        self.client: httpx.AsyncClient | None = None
+        self.client = client
+        self._owns_client = client is None
         self.semaphore = asyncio.Semaphore( ## sharable semaphore
             self.config.concurrency
         )
@@ -27,13 +28,14 @@ class Fetcher:
         self.max_active_reqs = 0
 
     async def __aenter__(self):
-        self.client = httpx.AsyncClient(
-            timeout = self.config.timeout_secs,
-            headers = {
-                "User-agent": self.config.user_agent
-            },
-            follow_redirects=True # reason?
-        )
+        if self.client is None:
+            self.client = httpx.AsyncClient(
+                timeout = self.config.timeout_secs,
+                headers = {
+                    "User-agent": self.config.user_agent
+                },
+                follow_redirects=True # reason?
+            )
 
         # initialising robot checker here
         self.robot_checker = RobotChecker(self.client, self.config) #what
@@ -82,7 +84,7 @@ class Fetcher:
                 status=Status.NETWORK_ERROR
             )
         
-        if not 200 <= res.status_code <300:
+        if not 200 <= res.status_code < 300:
             status = Status.HTTP_ERROR
         elif "text/html" not in res.headers.get(
             "content-type", ""
@@ -152,6 +154,13 @@ class Fetcher:
                     return res, attempt
                 else:
                     should_retry = True
+                    if attempt == self.config.max_attempts:
+                        return None, attempt
+                
+                    if should_retry and attempt < self.config.max_attempts:
+                        base_delay = min(0.5*(2**(attempt-1)), 8.0)
+                        delay = random.uniform(0, base_delay)
+                        await asyncio.sleep(delay)
             
             except httpx.TransportError:
                 should_retry = True
