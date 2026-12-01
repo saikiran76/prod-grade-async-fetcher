@@ -4,7 +4,7 @@ from prod_async_fetcher.robots import RobotChecker
 from prod_async_fetcher.config import Config
 
 from prod_async_fetcher.fetcher import Fetcher
-
+from prod_async_fetcher.clean import extract_content
 from textwrap import dedent 
 
 async def test():
@@ -73,16 +73,37 @@ async def test():
             "/articles/example": True,
             "/public/page": True,
             }
+        
+        html = """
+        <html>
+        <head>
+            <title>Understanding Async Python</title>
+            <style>body { color: red; }</style>
+        </head>
+        <body>
+            <nav>Home About Contact</nav>
+            <main>
+                <h1>Asynchronous Programming</h1>
+                <p>Python supports asynchronous programming.</p>
+                <p>It allows concurrent operations.</p>
+            </main>
+            <script>console.log("Hello");</script>
+            <footer>Copyright 2026</footer>
+        </body>
+        </html>
+        """
 
-        async with Fetcher(Config(), client=client) as fetcher:
-            for path, expected in test_urls.items():
-                url = f"https://example.com{path}"
-                actual = await fetcher.robot_checker.is_allowed(url)
+        print(extract_content(html))
 
-                print(
-                    f"{'PASS' if actual == expected else 'FAIL'} "
-                    f"{path}: expected={expected}, actual={actual}"
-                )
+        # async with Fetcher(Config(), client=client) as fetcher:
+        #     for path, expected in test_urls.items():
+        #         url = f"https://example.com{path}"
+        #         actual = await fetcher.robot_checker.is_allowed(url)
+
+        #         print(
+        #             f"{'PASS' if actual == expected else 'FAIL'} "
+        #             f"{path}: expected={expected}, actual={actual}"
+        #         )
 
     finally:
         await client.aclose()

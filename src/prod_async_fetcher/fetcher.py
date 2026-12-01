@@ -11,6 +11,8 @@ from datetime import datetime, timezone
 from prod_async_fetcher.robots import RobotChecker
 from prod_async_fetcher.rate_limiter import RateLimiter
 
+from prod_async_fetcher.clean import extract_content    
+
 
 class Fetcher:
     def __init__(self, config: Config, client: httpx.AsyncClient | None = None):
@@ -61,7 +63,8 @@ class Fetcher:
                 fetched_at=datetime.now(
                     timezone.utc
                 ),
-                status = Status.BLOCKED_BY_ROBOTS
+                status = Status.BLOCKED_BY_ROBOTS,
+                # html = res.text
             )
             
             # Had to remove the following try/catch as excpetions might contain invaluable info and we aren't catching them exactly
@@ -72,7 +75,7 @@ class Fetcher:
             # else: -- this is unreachable btw as we are returning in try block
             #     print("fetch success!")
 
-        host = urlsplit(url).netloc ## host 
+        # host = urlsplit(url).netloc ## host 
 
         res, attempts = await self.fetch_response_retry(url)
 
@@ -93,12 +96,20 @@ class Fetcher:
         else:
             status = Status.OK
         # await self.rate_limiter.acquire(host) # removed redundant rate-limiting call here
+        title = text = None
+        word_count = None
 
+        if status == Status.OK:
+            title, text, word_count = extract_content(res.text)
+            
         return Page(
             url=str(res.url),
             attempts=attempts,
-            fetched_at = datetime.now(timezone.utc),
-            status=status
+            fetched_at=datetime.now(timezone.utc),
+            status=status,
+            title=title,
+            text=text,
+            word_count=word_count
         )
     
         # async with self.semaphore:

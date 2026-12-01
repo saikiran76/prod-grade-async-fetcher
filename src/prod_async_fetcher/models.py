@@ -1,5 +1,5 @@
 from enum import StrEnum, auto
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from datetime import datetime
 
@@ -18,5 +18,7 @@ class Page(BaseModel):
     title: str | None = None
     text: str | None = None
     word_count: int | None = None
+
+    html: str | None = Field(default = None, exclude = True)
     
 
