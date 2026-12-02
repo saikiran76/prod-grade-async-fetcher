@@ -96,20 +96,27 @@ class Fetcher:
         else:
             status = Status.OK
         # await self.rate_limiter.acquire(host) # removed redundant rate-limiting call here
-        title = text = None
-        word_count = None
+        # title = text = None
+        # word_count = None
 
-        if status == Status.OK:
-            title, text, word_count = extract_content(res.text)
-            
+        # if status == Status.OK:
+        #     title, text, word_count = extract_content(res.text)
+
+        # return Page(
+        #     url=str(res.url),
+        #     attempts=attempts,
+        #     fetched_at=datetime.now(timezone.utc),
+        #     status=status,
+        #     title=title,
+        #     text=text,
+        #     word_count=word_count
+        # )
         return Page(
             url=str(res.url),
             attempts=attempts,
             fetched_at=datetime.now(timezone.utc),
             status=status,
-            title=title,
-            text=text,
-            word_count=word_count
+            html=res.text if status == Status.OK else None
         )
     
         # async with self.semaphore:
