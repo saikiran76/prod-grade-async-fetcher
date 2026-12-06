@@ -1,6 +1,9 @@
 import asyncio
 import httpx
 
+import typer
+from pathlib import Path
+
 from prod_async_fetcher.config import Config
 from prod_async_fetcher.fetcher import Fetcher
 
@@ -21,13 +24,57 @@ Processed Page
 
 A small orchestration function for this to connect the fetching and processing
 '''
+
+app = typer.Typer()
+
 async def crawl_one(fetcher: Fetcher, url: str, pool: ProcessPoolExecutor) -> Page:
     page = await fetcher.fetch(url)
     processed_page = await process_page(page, pool)
 
     return processed_page
 
+async def run_crawl(
+        urls: list[str],
+        config: Config
+) -> list[Page]:
+     with ProcessPoolExecutor(max_workers=config.concurrency) as pool:
+          async with Fetcher(config) as fetcher:
+               tasks = [
+                    crawl_one(fetcher, url, pool) for url in urls
+               ]
+               return await asyncio.gether(*tasks)
 
+@app.command() # registers crawl as a CLI command.
+def crawl(
+     urls: list[str] = typer.Argument(..., help="urls to crawl"),
+     concurrency: int = typer.Option(2, '--concurrency', min=1),
+     rps: float = typer.Option(10.0, '--rps', min=0.1),
+     timeout: float = typer.Option(10.0, '--timeout', min=0.1),
+     max_attempts: int = typer.Option(4, '--max-attempts', min=1),
+     output: Path = typer.Option(
+          Path("results.jsonl"),
+          "--output",
+          "-o"
+
+     ),
+):
+     config = Config(
+            concurrency=concurrency,
+            requests_per_sec_per_host=rps,
+            timeout_secs=timeout,
+            max_attempts=max_attempts
+     )
+
+     res = asyncio.run(
+          run_crawl(urls, config)
+     )
+
+     for page in res:
+          print(page)
+            
+          
+     
+     
 # async def main():
 #     statuses = iter([{"req":['req-1',503]}, {"req": ['req-2', 200]}, {"req":['req-3', 200]}])
 #     # statuses_2 = iter([{"req": ['req-2', 200]}])
@@ -84,13 +131,13 @@ async def crawl_one(fetcher: Fetcher, url: str, pool: ProcessPoolExecutor) -> Pa
 
 async def main():
 
-    urls = [
-        "https://example.com",
-        "https://www.python.org",
-        "https://www.wikipedia.org",
-    ]
+    # urls = [
+    #     "https://example.com",
+    #     "https://www.python.org",
+    #     "https://www.wikipedia.org",
+    # ]
 
-    with ProcessPoolExecutor(max_workers=4) as pool:
+    # with ProcessPoolExecutor(max_workers=4) as pool:
 
         async with Fetcher(Config()) as fetcher:
 
@@ -106,6 +153,6 @@ async def main():
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    app()
 
 # asyncio.run(main())
