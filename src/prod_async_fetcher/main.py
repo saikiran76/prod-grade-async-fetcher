@@ -1,4 +1,7 @@
 import asyncio
+from rich.progress import (
+    Progress, SpinnerColumn, BarColumn, TextColumn, TimeElapsedColumn
+)
 import httpx
 
 import typer
@@ -28,21 +31,29 @@ A small orchestration function for this to connect the fetching and processing
 app = typer.Typer()
 
 async def crawl_one(fetcher: Fetcher, url: str, pool: ProcessPoolExecutor) -> Page:
-    page = await fetcher.fetch(url)
+    page = await fetcher.fetch_response(url)
     processed_page = await process_page(page, pool)
 
     return processed_page
 
 async def run_crawl(
         urls: list[str],
-        config: Config
+        config: Config,
+        onComplete = None # progress callback to let the asynchronous crawl report completed pages to Rich without mixing the terminal-display logic into Fetcher
 ) -> list[Page]:
      with ProcessPoolExecutor(max_workers=config.concurrency) as pool:
           async with Fetcher(config) as fetcher:
-               tasks = [
-                    crawl_one(fetcher, url, pool) for url in urls
+               async def crawl_and_report(url: str) -> Page:
+                    page = await crawl_one(fetcher, url, pool)
+
+                    if onComplete:
+                         onComplete(page)
+
+                    return page
+               tasks = [    
+                    crawl_and_report(url) for url in urls
                ]
-               return await asyncio.gether(*tasks)
+               return await asyncio.gather(*tasks)
 
 @app.command() # registers crawl as a CLI command.
 def crawl(
@@ -64,6 +75,32 @@ def crawl(
             timeout_secs=timeout,
             max_attempts=max_attempts
      )
+
+     with Progress(
+          SpinnerColumn(),
+          TextColumn("[progress.description]{task.description}"),
+          BarColumn(),
+          TextColumn("{task.completed}/{task.total}"),
+          TimeElapsedColumn(),
+
+     ) as progress:
+          
+          task_id = progress.add_task("Crawling..", total=len(urls))
+
+          def onComplete(page: Page):
+               progress.advance(task_id)
+
+          res = asyncio.run(run_crawl(urls, config, onComplete))
+     
+     for page in res:
+          print(page)
+
+
+
+    
+        
+        
+            
 
      res = asyncio.run(
           run_crawl(urls, config)
