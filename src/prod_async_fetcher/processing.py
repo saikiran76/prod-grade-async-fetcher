@@ -12,7 +12,7 @@ responsibilities
 
 async def process_page(page: Page, pool: ProcessPoolExecutor) -> Page:
     if page.status != Status.OK or page.html is None:
-        return Page
+        return page
     
     loop = asyncio.get_running_loop()
 

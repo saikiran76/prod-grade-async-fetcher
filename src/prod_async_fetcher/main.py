@@ -30,6 +30,24 @@ A small orchestration function for this to connect the fetching and processing
 
 app = typer.Typer()
 
+'''
+"w" creates the file or overwrites an existing one.
+
+encoding="utf-8" supports non-ASCII content.
+
+model_dump_json() serializes your Pydantic Page model.
+
+Each Page gets its own line.
+
+Your html field is excluded because you configured it with Field(exclude=True).
+'''
+def write_jsonl(pages: list[Page], output: Path) -> None:
+     with output.open('w', encoding='utf-8') as file:
+          for page in pages:
+               print('[debug] inspecting the incoming page type', type(page))
+               print('[debug] inpsecting dump: ', page.model_dump_json)
+               file.write(page.model_dump_json() + "\n")  
+
 async def crawl_one(fetcher: Fetcher, url: str, pool: ProcessPoolExecutor) -> Page:
     page = await fetcher.fetch_response(url)
     processed_page = await process_page(page, pool)
@@ -91,9 +109,13 @@ def crawl(
                progress.advance(task_id)
 
           res = asyncio.run(run_crawl(urls, config, onComplete))
+          print(type(res))
+          print('[debug] type of res item: ', type(res[0]))
+          print('[debug] contents in res item: ', res[0])
      
-     for page in res:
-          print(page)
+     write_jsonl(res, output)
+
+     typer.echo(f"saved {len(res)} pages to {output}")
 
 
 
@@ -102,15 +124,14 @@ def crawl(
         
             
 
-     res = asyncio.run(
-          run_crawl(urls, config)
-     )
+    #  res = asyncio.run(
+    #       run_crawl(urls, config)
+    #  )
 
-     for page in res:
-          print(page)
+    #  for page in res:
+    #       print(page)
             
-          
-     
+   
      
 # async def main():
 #     statuses = iter([{"req":['req-1',503]}, {"req": ['req-2', 200]}, {"req":['req-3', 200]}])

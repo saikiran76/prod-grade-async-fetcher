@@ -105,3 +105,6 @@ asyncio.gather()
 | Worker process 4 | Its own main thread |
 
 So, a pool is not itself a process. It is the executor that manages the worker processes.
+
+## the typer CLI pipeline
+![alt text](image-3.png)
