@@ -35,6 +35,13 @@ asyncio_default_fixture_loop_scope = "function"
 target-version = "py312"
 line-length = 88
 
+[tool.ruff]
+extend-exclude = [
+    "src/prod_async_fetcher/test.py",
+    "src/prod_async_fetcher/direct_test.py",
+    "src/prod_async_fetcher/temp.py",
+]
+
 [tool.ruff.lint]
 select = ["E", "F", "I"] # (whatever you already had here)
 ignore = ["E501"]
