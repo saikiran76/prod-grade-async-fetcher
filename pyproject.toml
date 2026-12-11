@@ -36,10 +36,8 @@ target-version = "py312"
 line-length = 88
 
 [tool.ruff.lint]
+select = ["E", "F", "I"] # (whatever you already had here)
 ignore = ["E501"]
-
-[tool.ruff.lint]
-select = ["E", "F", "I"]
 
 [tool.mypy]
 python_version = "3.12"
