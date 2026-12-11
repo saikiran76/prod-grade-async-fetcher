@@ -3,7 +3,7 @@ import asyncio
 from prod_async_fetcher.robots import RobotChecker
 from prod_async_fetcher.config import Config
 
-from prod_async_fetcher.fetcher import Fetcher
+# from prod_async_fetcher.fetcher import Fetcher
 from prod_async_fetcher.clean import extract_content
 from textwrap import dedent 
 

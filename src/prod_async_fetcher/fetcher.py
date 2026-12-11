@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from prod_async_fetcher.robots import RobotChecker
 from prod_async_fetcher.rate_limiter import RateLimiter
 
-from prod_async_fetcher.clean import extract_content    
+# from prod_async_fetcher.clean import extract_content    
 
 
 class Fetcher:

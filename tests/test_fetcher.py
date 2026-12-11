@@ -1,7 +1,7 @@
-import asyncio
+# import asyncio
 import httpx
 import pytest
-from prod_async_fetcher.config import Config
+# from prod_async_fetcher.config import Config
 from prod_async_fetcher.fetcher import Fetcher
 from prod_async_fetcher.models import Status
 

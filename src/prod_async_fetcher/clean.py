@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+# from pydantic import BaseModel, Field
 from bs4 import BeautifulSoup
 
 def extract_content(raw_html: str)-> tuple[str| None, str, int]:

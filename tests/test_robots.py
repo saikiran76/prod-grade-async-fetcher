@@ -2,7 +2,7 @@ import asyncio
 import httpx
 import pytest
 from prod_async_fetcher.robots import RobotChecker, RobotsGroup, RobotsRule
-from prod_async_fetcher.config import Config
+# from prod_async_fetcher.config import Config
 
 @pytest.mark.asyncio
 async def test_rules_allow_disallow_wildcards_and_precedence(config):

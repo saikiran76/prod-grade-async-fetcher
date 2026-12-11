@@ -1,7 +1,7 @@
 # import urllib.robotparser as rpt
 from urllib.parse import urlsplit
 import httpx
-from prod_async_fetcher.config import Config
+# from prod_async_fetcher.config import Config
 from dataclasses import dataclass, field
 import re
 import asyncio

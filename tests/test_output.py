@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 import json
-from pathlib import Path
+# from pathlib import Path
 from typer.testing import CliRunner
 from prod_async_fetcher.main import write_jsonl, app
 from prod_async_fetcher.models import Page, Status

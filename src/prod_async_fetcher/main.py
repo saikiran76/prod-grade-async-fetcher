@@ -2,7 +2,7 @@ import asyncio
 from rich.progress import (
     Progress, SpinnerColumn, BarColumn, TextColumn, TimeElapsedColumn
 )
-import httpx
+# import httpx
 
 import typer
 from pathlib import Path
@@ -189,18 +189,18 @@ def crawl(
 
 async def main():
 
-    # urls = [
-    #     "https://example.com",
-    #     "https://www.python.org",
-    #     "https://www.wikipedia.org",
-    # ]
+    urls = [
+        "https://example.com",
+        "https://www.python.org",
+        "https://www.wikipedia.org",
+    ]
 
-    # with ProcessPoolExecutor(max_workers=4) as pool:
+    with ProcessPoolExecutor(max_workers=4) as pool:
 
         async with Fetcher(Config()) as fetcher:
 
             tasks = [
-                crawl_one(fetcher, url, pool)
+                crawl(fetcher, url, pool)
                 for url in urls
             ]
 
