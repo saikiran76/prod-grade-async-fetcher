@@ -32,15 +32,17 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 
 [tool.ruff]
-target-version = "py312"
 line-length = 88
-
-[tool.ruff]
 extend-exclude = [
     "src/prod_async_fetcher/test.py",
     "src/prod_async_fetcher/direct_test.py",
     "src/prod_async_fetcher/temp.py",
 ]
+
+# And only ONE [tool.ruff.lint] section:
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+ignore = ["E501"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I"] # (whatever you already had here)
