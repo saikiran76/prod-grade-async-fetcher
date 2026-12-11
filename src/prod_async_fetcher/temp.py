@@ -1,12 +1,11 @@
 import asyncio
 from concurrent.futures import ProcessPoolExecutor
-
-from prod_async_fetcher.processing import process_page
-from prod_async_fetcher.models import Page, Status
 from datetime import datetime, timezone
 
+from prod_async_fetcher.models import Page, Status
+from prod_async_fetcher.processing import process_page
 
- 
+
 async def test():
     html = """
     <html>
@@ -25,7 +24,7 @@ async def test():
         attempts=1,
         fetched_at=datetime.now(timezone.utc),
         status=Status.OK,
-        html=html
+        html=html,
     )
 
     with ProcessPoolExecutor(max_workers=4) as pool:
@@ -36,6 +35,7 @@ async def test():
     print("Title:", processed.title)
     print("Text:", processed.text)
     print("Word count:", processed.word_count)
+
 
 if __name__ == "__main__":
     asyncio.run(test())

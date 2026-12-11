@@ -1,7 +1,8 @@
+from datetime import datetime
 from enum import StrEnum, auto
+
 from pydantic import BaseModel, Field
 
-from datetime import datetime
 
 class Status(StrEnum):
     OK = auto()
@@ -9,6 +10,7 @@ class Status(StrEnum):
     NETWORK_ERROR = auto()
     BLOCKED_BY_ROBOTS = auto()
     NOT_HTML = auto()
+
 
 class Page(BaseModel):
     url: str
@@ -19,6 +21,4 @@ class Page(BaseModel):
     text: str | None = None
     word_count: int | None = None
 
-    html: str | None = Field(default = None, exclude = True)
-    
-
+    html: str | None = Field(default=None, exclude=True)

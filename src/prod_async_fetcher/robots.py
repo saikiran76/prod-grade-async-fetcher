@@ -1,20 +1,25 @@
 # import urllib.robotparser as rpt
-from urllib.parse import urlsplit
-import httpx
+import asyncio
+import re
+
 # from prod_async_fetcher.config import Config
 from dataclasses import dataclass, field
-import re
-import asyncio
+from urllib.parse import urlsplit
 
-@dataclass(frozen = True, slots = True)
+import httpx
+
+
+@dataclass(frozen=True, slots=True)
 class RobotsRule:
     path: str
     allowed: bool
+
 
 @dataclass(slots=True)
 class RobotsGroup:
     user_agents: list[str] = field(default_factory=list)
     rules: list[RobotsRule] = field(default_factory=list)
+
 
 class RobotChecker:
     def __init__(self, client, config):
@@ -24,16 +29,16 @@ class RobotChecker:
         self.locks: dict[str, asyncio.Lock] = {}
         # self.url = url
         # self.rp = rpt.RobotFileParser()
-    
-    def derive_origin(self, url:str) -> str:
+
+    def derive_origin(self, url: str) -> str:
         parts = urlsplit(url)
         origin = f"{parts.scheme}://{parts.netloc}"
         return origin
-    
-    def point_to_root(self, url:str) -> str:
+
+    def point_to_root(self, url: str) -> str:
         # self.rp = rpt.RobotFileParser()
-        return f'{self.derive_origin(url)}/robots.txt'
-    
+        return f"{self.derive_origin(url)}/robots.txt"
+
     def parse_rules(self, text: str) -> list[RobotsGroup]:
         groups: list[RobotsGroup] = []
         agents: list[str] = []
@@ -85,7 +90,7 @@ class RobotChecker:
                 specific.extend(group.rules)
 
         return specific if specific else wildcard
-    
+
     def rule_matches(self, rule_path: str, url_path: str) -> bool:
         # wildcard helper
         anchored = rule_path.endswith("$")
@@ -105,46 +110,31 @@ class RobotChecker:
 
     def transform_rules(self, rules: list) -> list[RobotsRule]:
         transformed_rules: list[RobotsRule] = []
-        for rule in (rules):
-            colon_idx = rule.find(':')
+        for rule in rules:
+            colon_idx = rule.find(":")
             if colon_idx != -1:
                 # transformed_rules.append({
                 #     'path': rule[colon_idx+2:]
                 # })
-                path = rule[colon_idx+1:].strip()
+                path = rule[colon_idx + 1 :].strip()
                 if not path:
                     continue
-                if rule[: colon_idx].strip().lower() == 'allow':
+                if rule[:colon_idx].strip().lower() == "allow":
                     # transformed_rules.append({
                     #     'path': rule[colon_idx+2:],
                     #     'allowed': True
                     # })
-                    transformed_rules.append(
-                        RobotsRule(
-                            path=path,
-                            allowed=True
-                        )
-                    )
-                elif rule[: colon_idx].strip().lower() == 'disallow':
+                    transformed_rules.append(RobotsRule(path=path, allowed=True))
+                elif rule[:colon_idx].strip().lower() == "disallow":
                     # transformed_rules.append({
                     #     'path': rule[colon_idx+2:],
                     #     'allowed': False
                     # })
-                    transformed_rules.append(
-                        RobotsRule(
-                            path=path,
-                            allowed=False
-                        )
-                    )
+                    transformed_rules.append(RobotsRule(path=path, allowed=False))
         return transformed_rules
-    
-    def is_path_allowed(
-        self, url_path: str, rules: list[RobotsRule]
-    ) -> bool:
-        matches = [
-            rule for rule in rules
-            if self.rule_matches(rule.path, url_path)
-        ]
+
+    def is_path_allowed(self, url_path: str, rules: list[RobotsRule]) -> bool:
+        matches = [rule for rule in rules if self.rule_matches(rule.path, url_path)]
 
         if not matches:
             return True
@@ -157,7 +147,7 @@ class RobotChecker:
             ),
         )
         return best.allowed
-    
+
     async def extract_rules(self, url: str) -> list[RobotsGroup]:
         origin = self.derive_origin(url)
 
@@ -184,9 +174,9 @@ class RobotChecker:
                 return groups
 
             if 400 <= response.status_code < 500:
-                '''RFC 9309: an unavailable robots file may be treated
+                """RFC 9309: an unavailable robots file may be treated
                 as permitting access. This includes 429 in this
-                simplified policy'''
+                simplified policy"""
                 groups = []
             elif response.status_code >= 500:
                 # Unreachable robots file: fail closed.
@@ -204,15 +194,14 @@ class RobotChecker:
         rules = self.select_rules(groups)
         return self.is_path_allowed(path, rules)
 
-
     # async def extract_rules(self, url:str):
     #     ## cache check
     #     origin = self.derive_origin(url)
     #     if origin in self.robots_cache:
     #         return self.robots_cache[origin]
-        
+
     #     # if no cache, proceed to fetching & parsing robots.txt
-        
+
     #     robots_url = self.point_to_root(url)
     #     res = await self.client.get(robots_url)
 
@@ -221,11 +210,11 @@ class RobotChecker:
     #         lines = rules.split('\n')
 
     #         trans_rules = self.transform_rules(lines)
-    #         self.robots_cache[origin] = trans_rules 
+    #         self.robots_cache[origin] = trans_rules
     #         return trans_rules
-        
+
     #     return []
-    
+
     # async def is_allowed(self, url:str) -> bool:
     #     # extract path
     #     url_path = urlsplit(url).path
@@ -238,11 +227,11 @@ class RobotChecker:
     #         for rule in rules:
     #             if self.rule_matches(rule.path, url_path):
     #                 matching_rules.append(rule)
-    
+
     #         if not matching_rules:
     #             print('no matching rules')
     #             return True
-            
+
     #         print('[debug] rules: ', rules)
     #         # best_match = max(
     #         #                 matching_rules,
@@ -256,17 +245,16 @@ class RobotChecker:
     #             )
     #         )
     #         return best_match.allowed
-        
-        
+
     #     raise ValueError('path extraction failed for the given URL')
 
-    '''
+    """
     Note:-
     Commenting out the fetch parse of the robotparser lib implementation for now
     as it was not as expected to process the robots.txt
-    '''
+    """
 
-    '''
+    """
     The logic:-
     downloads the text, and parses all the Allow, Disallow, and Crawl-delay rules into memory.
 
@@ -278,7 +266,7 @@ class RobotChecker:
 
     parser converts these textual directives into rules it can evaluate.
 
-    '''
+    """
     # async def fetch_parse(self, url:str):
     #     # self.rp.read(f'{self.point_to_root(self.url)}robots.txt')
     #     org = self.derive_origin(url)
@@ -305,9 +293,8 @@ class RobotChecker:
     #     print('[debug] checking the parsed entries: ', f'{rp.entries}\n')
     #     print('[debug] the default entry: ', f'{rp.default_entry}')
 
-            
     #     return rp
-    
+
     ## checking permissions
     # async def check(self, url:str) -> bool:
     #     ## our crawler is allowed to access that URL? check the permission
@@ -326,8 +313,3 @@ class RobotChecker:
 
     #     # rp = self.fetch_parse(url)
     #     # return rp.can_fetch(self.cfg.user_agent, f'{self.derive_origin(url)}')
-
-
-    
-
-

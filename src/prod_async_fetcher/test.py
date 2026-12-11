@@ -1,14 +1,16 @@
-import httpx
 import asyncio
-from prod_async_fetcher.robots import RobotChecker
-from prod_async_fetcher.config import Config
+from textwrap import dedent
+
+import httpx
 
 # from prod_async_fetcher.fetcher import Fetcher
 from prod_async_fetcher.clean import extract_content
-from textwrap import dedent 
+from prod_async_fetcher.config import Config
+from prod_async_fetcher.robots import RobotChecker
+
 
 async def test():
-    robots_content =robots_content = """
+    robots_content = robots_content = """
     User-agent: *
     Disallow: /private/
     Allow: /private/public/
@@ -23,14 +25,11 @@ async def test():
         print("[debug] Fetching:", request.url)
         dedented_robots = dedent(robots_content).strip()
         print("[debug] dedented content: ", dedented_robots)
-        print("[debug] checking the response: ", httpx.Response(
-            200, text = dedented_robots, request=request
-        ))
-        return httpx.Response(
-            200,
-            text=dedent(robots_content).strip(),
-            request=request
+        print(
+            "[debug] checking the response: ",
+            httpx.Response(200, text=dedented_robots, request=request),
         )
+        return httpx.Response(200, text=dedent(robots_content).strip(), request=request)
 
     transport = httpx.MockTransport(handler)
     client = httpx.AsyncClient(transport=transport)
@@ -61,7 +60,7 @@ async def test():
 
         # async with Fetcher(Config(), client) as fetcher:
         #     print(await fetcher.fetch_response(url2))
-     
+
         test_urls = {
             "/private/": False,
             "/private/public/": True,
@@ -72,8 +71,8 @@ async def test():
             "/admin/dashboard/": False,
             "/articles/example": True,
             "/public/page": True,
-            }
-        
+        }
+
         html = """
         <html>
         <head>
@@ -107,5 +106,6 @@ async def test():
 
     finally:
         await client.aclose()
+
 
 asyncio.run(test())

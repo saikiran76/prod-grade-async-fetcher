@@ -1,12 +1,12 @@
-'''
+"""
 testing it out without any HTTPx client
-'''
+"""
 
 import urllib.robotparser as rpt
 
 rp = rpt.RobotFileParser()
 
-'''
+"""
 The problem with the commented rules:- (explained by ChatGPT)
 
 The problem is Python's urllib.robotparser implementation, not your code.
@@ -27,7 +27,7 @@ Therefore, the Allow rule wins.
 My recommendation: Keep RobotFileParser for parsing the robots.txt file, but implement our own rule-matching function that selects the most specific matching rule.
 
 That lets us retain the useful parser functionality without inheriting its matching limitation.
-'''
+"""
 # rp.parse([
 #     "User-agent: *",
 #     "Disallow: /private/",
@@ -46,20 +46,16 @@ That lets us retain the useful parser functionality without inheriting its match
 # print(rp.can_fetch("ProdAsyncFetcher/0.1",
 #                    "https://example.com/private/public/"))
 
-rp.parse([
-    "User-agent: *",
-    "Disallow: /private/",
-    "Allow: /private/public/",
-])
+rp.parse(
+    [
+        "User-agent: *",
+        "Disallow: /private/",
+        "Allow: /private/public/",
+    ]
+)
 
 rp.modified()
 
-print(rp.can_fetch(
-    "ProdAsyncFetcher/0.1",
-    "https://example.com/private/"
-))
+print(rp.can_fetch("ProdAsyncFetcher/0.1", "https://example.com/private/"))
 
-print(rp.can_fetch(
-    "ProdAsyncFetcher/0.1",
-    "https://example.com/private/public/"
-))
+print(rp.can_fetch("ProdAsyncFetcher/0.1", "https://example.com/private/public/"))

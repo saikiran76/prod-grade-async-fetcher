@@ -1,15 +1,20 @@
 import asyncio
+
 import pytest
+
 from prod_async_fetcher.rate_limiter import RateLimiter
+
 
 def test_rejects_non_positive_rate():
     with pytest.raises(ValueError):
         RateLimiter(0)
 
+
 @pytest.mark.asyncio
 async def test_interval_is_inverse_of_rate():
     limiter = RateLimiter(4)
     assert limiter.interval == 0.25
+
 
 @pytest.mark.asyncio
 async def test_hosts_have_independent_schedules():
@@ -17,6 +22,7 @@ async def test_hosts_have_independent_schedules():
     await limiter.acquire("a.example")
     await limiter.acquire("b.example")
     assert set(limiter.next_req) == {"a.example", "b.example"}
+
 
 @pytest.mark.asyncio
 async def test_concurrent_acquisitions_share_one_host_lock():

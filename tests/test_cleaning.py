@@ -1,7 +1,8 @@
-from prod_async_fetcher.clean import extract_content 
+from prod_async_fetcher.clean import extract_content
+
 
 def test_title_extract():
-    html = '''
+    html = """
     <html>
         <head>
             <title>Everything Good?</title>
@@ -10,10 +11,11 @@ def test_title_extract():
             <p>All good to go?</p>
         </body>
     </html>
-    '''
+    """
     title, text, word_count = extract_content(html)
 
     assert title == "Everything Good?"
+
 
 def test_extract_body_text():
     html = """
@@ -43,6 +45,7 @@ def test_word_count():
     title, text, word_count = extract_content(html)
 
     assert word_count == 5
+
 
 def test_unwanted_elements_removed():
     html = """
